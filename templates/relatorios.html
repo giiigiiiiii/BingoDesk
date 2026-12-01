@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Relatórios - Bingo Smart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/relatorios.css') }}">
+</head>
+<body>
+<main class="reports-page">
+    <header class="reports-header">
+        <div><p class="brand">Bingo Smart</p><h1>Relatórios e análises</h1><p>Visão consolidada e somente leitura</p></div>
+        <nav aria-label="Navegação"><a href="{{ url_for('index') }}">Operador</a><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('eventos') }}">Eventos</a><a href="{{ url_for('historico') }}">Histórico</a></nav>
+    </header>
+    {% if mensagem_erro %}<p class="message error" role="alert">{{ mensagem_erro }}</p>{% endif %}
+    <form class="filters" method="get" action="{{ url_for('relatorios') }}">
+        <label>Evento<select name="evento_id"><option value="todos">Todos</option><option value="ativo" {% if relatorio and relatorio.filtros.evento_id == 'ativo' %}selected{% endif %}>Evento ativo</option>{% for evento in eventos %}<option value="{{ evento.id }}" {% if relatorio and relatorio.filtros.evento_id == evento.id %}selected{% endif %}>{{ evento.nome }}</option>{% endfor %}</select></label>
+        <label>Status do evento<select name="status_evento">{% for valor, rotulo in [('todos','Todos'),('ativo','Ativo'),('encerrado','Encerrado')] %}<option value="{{ valor }}" {% if relatorio and relatorio.filtros.status_evento == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>
+        <label>Status da partida<select name="status_partida">{% for valor, rotulo in [('todas','Todas'),('ativa','Ativa'),('encerrada','Encerrada')] %}<option value="{{ valor }}" {% if relatorio and relatorio.filtros.status_partida == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>
+        <label>Data inicial<input type="date" name="data_inicio" value="{{ relatorio.filtros.data_inicio if relatorio else '' }}"></label>
+        <label>Data final<input type="date" name="data_fim" value="{{ relatorio.filtros.data_fim if relatorio else '' }}"></label>
+        <label>Ordenação<select name="ordenacao">{% for valor, rotulo in [('mais_recente','Mais recente'),('mais_antigo','Mais antigo'),('maior_quantidade','Maior quantidade'),('menor_quantidade','Menor quantidade'),('maior_duracao','Maior duração'),('menor_duracao','Menor duração')] %}<option value="{{ valor }}" {% if relatorio and relatorio.filtros.ordenacao == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></label>
+        <label>Por página<select name="por_pagina">{% for valor in [10,25,50,100] %}<option value="{{ valor }}" {% if relatorio and relatorio.filtros.por_pagina == valor %}selected{% endif %}>{{ valor }}</option>{% endfor %}</select></label>
+        <input type="hidden" name="pagina" value="1"><button type="submit">Aplicar filtros</button>
+    </form>
+    {% if relatorio %}
+    <div class="actions"><a href="{{ url_for('exportar_relatorios_csv') }}?{{ relatorio.query_string }}">Exportar CSV</a><a href="{{ url_for('imprimir_relatorios') }}?{{ relatorio.query_string }}">Imprimir / PDF</a></div>
+    {% set i = relatorio.indicadores %}
+    <section class="cards" aria-label="Indicadores">
+        {% for titulo, valor in [('Eventos',i.total_eventos),('Eventos ativos',i.eventos_ativos),('Eventos encerrados',i.eventos_encerrados),('Partidas',i.total_partidas),('Partidas ativas',i.partidas_ativas),('Partidas encerradas',i.partidas_encerradas),('Números chamados',i.total_numeros),('Média por partida',i.media_numeros),('Mínimo de números',i.min_numeros),('Máximo de números',i.max_numeros),('Duração média',i.media_duracao_formatada),('Menor duração',i.min_duracao_formatada),('Maior duração',i.max_duracao_formatada)] %}
+        <article><span>{{ titulo }}</span><strong>{{ valor }}</strong></article>
+        {% endfor %}
+    </section>
+    <section class="highlights">
+        <h2>Destaques</h2>
+        <ul>
+            <li>Evento com mais partidas: <strong>{{ i.evento_mais_partidas.nome if i.evento_mais_partidas else 'Não disponível' }}</strong></li>
+            <li>Evento com mais números: <strong>{{ i.evento_mais_numeros.nome if i.evento_mais_numeros else 'Não disponível' }}</strong></li>
+            <li>Partida com mais números: <strong>{{ i.partida_mais_numeros.nome if i.partida_mais_numeros else 'Não disponível' }}</strong></li>
+            <li>Partida mais longa: <strong>{{ i.partida_mais_longa.nome if i.partida_mais_longa else 'Não disponível' }}</strong></li>
+            <li>Última partida: <strong>{{ i.ultima_partida.nome if i.ultima_partida else 'Não disponível' }}</strong></li>
+        </ul>
+    </section>
+    <section class="charts" aria-labelledby="charts-title"><h2 id="charts-title">Gráficos</h2>
+        <article><h3>Partidas por evento</h3><div class="chart" data-chart="partidas-evento" role="img" aria-label="Gráfico de partidas por evento"></div><details><summary>Dados alternativos</summary><ul>{% for x in relatorio.graficos.partidas_evento %}<li>{{ x.nome }}: {{ x.partidas }}</li>{% else %}<li>Sem dados</li>{% endfor %}</ul></details></article>
+        <article><h3>Números por partida</h3><div class="chart" data-chart="numeros-partida" role="img" aria-label="Gráfico de números chamados por partida"></div><details><summary>Dados alternativos</summary><ul>{% for x in relatorio.graficos.numeros_partida %}<li>{{ x.nome }}: {{ x.valor }}</li>{% else %}<li>Sem dados</li>{% endfor %}</ul></details></article>
+        <article><h3>Evolução {{ relatorio.graficos.granularidade }}</h3><div class="chart" data-chart="temporal" role="img" aria-label="Gráfico de evolução temporal"></div><details><summary>Dados alternativos</summary><ul>{% for x in relatorio.graficos.temporal %}<li>{{ x.rotulo }}: {{ x.valor }}</li>{% else %}<li>Sem dados</li>{% endfor %}</ul></details></article>
+        <article><h3>Duração das partidas encerradas</h3><div class="chart" data-chart="duracoes" role="img" aria-label="Gráfico de distribuição de durações"></div><details><summary>Dados alternativos</summary><ul>{% for x in relatorio.graficos.duracoes %}<li>{{ x.rotulo }}: {{ x.valor }}</li>{% endfor %}</ul></details></article>
+    </section>
+    <section><h2>Partidas encontradas</h2>
+        <div class="table-scroll"><table><thead><tr><th>Partida</th><th>Evento</th><th>Status</th><th>Início</th><th>Fim</th><th>Duração</th><th>Números</th><th>Primeiro</th><th>Último</th><th>Ações</th></tr></thead><tbody>
+        {% for p in relatorio.registros %}<tr><td>#{{ p.id }} {{ p.nome }}</td><td><a href="{{ url_for('detalhes_evento', evento_id=p.evento_id) }}">#{{ p.evento_id }} {{ p.evento_nome }}</a></td><td>{{ p.status }}</td><td>{{ p.criada_em_formatada }}</td><td>{{ p.encerrada_em_formatada or 'Em andamento' }}</td><td>{{ p.duracao_formatada }}</td><td>{{ p.quantidade_numeros }}</td><td>{{ p.primeiro_numero if p.primeiro_numero is not none else '—' }}</td><td>{{ p.ultimo_numero if p.ultimo_numero is not none else '—' }}</td><td><a href="{{ url_for('detalhes_partida', partida_id=p.id) }}">Detalhes</a> · <a href="{{ url_for('exportar_partida_csv', partida_id=p.id) }}">CSV</a> · <a href="{{ url_for('imprimir_partida', partida_id=p.id) }}">Imprimir</a></td></tr>
+        {% else %}<tr><td colspan="10">Nenhuma partida encontrada para os filtros.</td></tr>{% endfor %}
+        </tbody></table></div>
+        <nav class="pagination" aria-label="Paginação">{% if relatorio.paginacao.anterior %}<a href="?{{ relatorio.paginacao.anterior }}">Anterior</a>{% endif %}<span>Página {{ relatorio.paginacao.pagina }} de {{ relatorio.paginacao.total_paginas }} · {{ relatorio.paginacao.total }} registro(s)</span>{% if relatorio.paginacao.proxima %}<a href="?{{ relatorio.paginacao.proxima }}">Próxima</a>{% endif %}</nav>
+    </section>
+    <script id="report-data" type="application/json">{{ relatorio.graficos|tojson }}</script>
+    <script src="{{ url_for('static', filename='js/relatorios.js') }}"></script>
+    {% endif %}
+</main>
+</body>
+</html>

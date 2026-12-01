@@ -1,0 +1,296 @@
+/* ===================================================
+                    BINGO SMART TV
+=================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0f172a;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow-x: hidden;
+}
+
+.tv-container {
+    width: 95%;
+    max-width: 1800px;
+    margin: auto;
+    padding: 20px;
+}
+
+.topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.topo h1 {
+    font-size: 55px;
+    color: #00ff84;
+}
+
+#relogio {
+    font-size: 38px;
+    font-weight: bold;
+}
+
+.controles-tv {
+    display: grid;
+    justify-items: end;
+    gap: 8px;
+}
+
+#ativar-som {
+    border: 1px solid #00ff84;
+    border-radius: 10px;
+    background: #1f2937;
+    color: #00ff84;
+    padding: 9px 18px;
+    font-size: 15px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+#tela-cheia {
+    border: 1px solid #00ff84;
+    border-radius: 10px;
+    background: #1f2937;
+    color: #00ff84;
+    padding: 9px 18px;
+    font-size: 15px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+#status-pausa {
+    margin: -16px 0 18px;
+    padding: 10px;
+    border: 2px solid #facc15;
+    border-radius: 10px;
+    color: #fef08a;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#ativar-som:hover:not(:disabled) {
+    background: #00ff84;
+    color: #111827;
+}
+
+#ativar-som:focus-visible {
+    outline: 3px solid rgba(0, 255, 132, .4);
+    outline-offset: 3px;
+}
+
+#ativar-som:disabled {
+    background: #00c853;
+    color: #111827;
+    cursor: default;
+    opacity: .9;
+}
+
+#status-som {
+    min-height: 18px;
+    max-width: 280px;
+    color: #fca5a5;
+    font-size: 13px;
+    text-align: right;
+}
+
+.area-principal {
+    display: grid;
+    grid-template-columns: minmax(360px, .85fr) minmax(0, 1.6fr);
+    align-items: stretch;
+    gap: 36px;
+    min-height: calc(100vh - 145px);
+}
+
+.ultimo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+}
+
+.bola {
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: #111827;
+    border: 8px solid #00ff84;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 40px rgba(0, 255, 132, .5);
+}
+
+.bola.novo-numero {
+    animation: entrada-numero 650ms ease-out;
+}
+
+@keyframes entrada-numero {
+    0% {
+        opacity: .35;
+        transform: scale(.92);
+        box-shadow: 0 0 12px rgba(0, 255, 132, .2);
+    }
+
+    55% {
+        opacity: 1;
+        transform: scale(1.06);
+        box-shadow: 0 0 58px rgba(0, 255, 132, .7);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 40px rgba(0, 255, 132, .5);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bola.novo-numero {
+        animation: none;
+    }
+}
+
+#letra {
+    font-size: 70px;
+    color: #00ff84;
+    font-weight: bold;
+}
+
+#numero {
+    font-size: 120px;
+    font-weight: bold;
+}
+
+.historico {
+    background: #1f2937;
+    padding: 28px;
+    border-radius: 20px;
+    min-width: 0;
+    max-height: calc(100vh - 145px);
+    overflow-y: auto;
+}
+
+.historico h2 {
+    margin-bottom: 24px;
+    text-align: center;
+    color: #00ff84;
+    font-size: 34px;
+}
+
+#historico-tv {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 16px;
+    align-content: start;
+}
+
+.item {
+    min-width: 0;
+    background: #334155;
+    padding: 16px 24px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+@media (max-width: 900px) {
+    .topo {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .topo h1 {
+        font-size: 42px;
+    }
+
+    .controles-tv {
+        justify-items: center;
+    }
+
+    #status-som {
+        text-align: center;
+    }
+
+    .area-principal {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: auto;
+    }
+
+    .ultimo {
+        min-height: 280px;
+    }
+
+    .bola {
+        width: 240px;
+        height: 240px;
+    }
+
+    #numero {
+        font-size: 90px;
+    }
+
+    #letra {
+        font-size: 50px;
+    }
+
+    .historico {
+        max-height: none;
+    }
+
+    #historico-tv {
+        grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    }
+
+    .item {
+        padding: 14px 20px;
+        font-size: 26px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tv-container {
+        width: 100%;
+        padding: 14px;
+    }
+
+    .topo h1 {
+        font-size: 34px;
+        text-align: center;
+    }
+
+    #relogio {
+        font-size: 30px;
+    }
+
+    #ativar-som {
+        max-width: 100%;
+    }
+
+    .historico {
+        padding: 20px 14px;
+    }
+
+    #historico-tv {
+        grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+        gap: 10px;
+    }
+
+    .item {
+        padding: 12px 10px;
+        font-size: 24px;
+    }
+}

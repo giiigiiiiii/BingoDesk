@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalhes do Evento - Bingo Smart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/eventos.css') }}">
+</head>
+<body>
+    <main class="events-page">
+        <header class="events-header">
+            <div>
+                <p class="brand">Bingo Smart</p>
+                <h1>Detalhes do Evento</h1>
+            </div>
+            <nav>
+                <a href="{{ url_for('eventos') }}">Voltar aos eventos</a>
+                {% if detalhes %}
+                <a href="{{ url_for('relatorio_evento', evento_id=detalhes.evento.id) }}">Relatório</a>
+                <a href="{{ url_for('exportar_relatorio_evento_csv', evento_id=detalhes.evento.id) }}">CSV do relatório</a>
+                <a href="{{ url_for('imprimir_relatorio_evento', evento_id=detalhes.evento.id) }}">Imprimir relatório</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        {% if mensagem_erro %}
+        <p class="message error" role="alert">{{ mensagem_erro }}</p>
+        {% elif detalhes %}
+        <section class="event-card active-event">
+            <div class="event-title">
+                <h2>{{ detalhes.evento.nome }}</h2>
+                <span class="status status-{{ detalhes.evento.status }}">{{ detalhes.evento.status|upper }}</span>
+            </div>
+            {% if detalhes.evento.descricao %}
+            <p class="description">{{ detalhes.evento.descricao }}</p>
+            {% endif %}
+            <dl>
+                <div><dt>Criação</dt><dd>{{ detalhes.evento.criado_em_formatado }}</dd></div>
+                <div><dt>Encerramento</dt><dd>{{ detalhes.evento.encerrado_em_formatado or "Em andamento" }}</dd></div>
+                <div><dt>Partidas</dt><dd>{{ detalhes.quantidade_partidas }}</dd></div>
+                <div><dt>Encerradas</dt><dd>{{ detalhes.partidas_encerradas }}</dd></div>
+                <div><dt>Total de números</dt><dd>{{ detalhes.total_numeros }}</dd></div>
+                <div><dt>Média por partida</dt><dd>{{ detalhes.media_numeros }}</dd></div>
+                <div><dt>Maior partida</dt><dd>{{ detalhes.maior_partida }}</dd></div>
+                <div><dt>Última partida</dt><dd>{{ detalhes.ultima_partida or "—" }}</dd></div>
+            </dl>
+        </section>
+
+        <section class="event-games" aria-labelledby="partidas-evento-titulo">
+            <div class="section-title">
+                <h2 id="partidas-evento-titulo">Partidas do evento</h2>
+                <a href="{{ url_for('historico', evento_id=detalhes.evento.id) }}">Abrir histórico</a>
+            </div>
+            <div class="games-list">
+                {% for partida in detalhes.partidas %}
+                <article class="game-card">
+                    <div>
+                        <h3>{{ partida.nome }}</h3>
+                        <span>{{ partida.status|upper }}</span>
+                    </div>
+                    <dl>
+                        <div><dt>Início</dt><dd>{{ partida.criada_em_formatada }}</dd></div>
+                        <div><dt>Encerramento</dt><dd>{{ partida.encerrada_em_formatada or "Em andamento" }}</dd></div>
+                        <div><dt>Números</dt><dd>{{ partida.quantidade_numeros }}</dd></div>
+                        <div><dt>Último número</dt><dd>{{ partida.ultimo_numero if partida.ultimo_numero is not none else "—" }}</dd></div>
+                    </dl>
+                    <a href="{{ url_for('detalhes_partida', partida_id=partida.id) }}">Detalhes da partida</a>
+                </article>
+                {% else %}
+                <p class="empty-state">Nenhuma partida neste evento.</p>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

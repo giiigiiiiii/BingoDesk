@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard - Bingo Smart</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+        crossorigin="anonymous"
+    >
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+    <main class="container-xl py-4 py-lg-5">
+        <header class="dashboard-header d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+            <div>
+                <p class="brand-label mb-1">Bingo Smart</p>
+                <h1 class="display-6 fw-bold mb-1">Dashboard administrativo</h1>
+                <p class="text-dashboard-muted mb-0">
+                    Evento ativo:
+                    <strong id="dashboard-evento-nome">{{ estatisticas.evento_ativo.nome }}</strong>
+                </p>
+            </div>
+            <nav class="d-flex flex-wrap align-items-start gap-2" aria-label="Navegação do dashboard">
+                <a class="btn btn-outline-light" href="{{ url_for('index') }}">Operador</a>
+                <a class="btn btn-outline-light" href="{{ url_for('historico') }}">Histórico</a>
+                <a class="btn btn-outline-light" href="{{ url_for('eventos') }}">Eventos</a>
+                <a class="btn btn-outline-light" href="{{ url_for('relatorios') }}">Relatórios</a>
+            </nav>
+        </header>
+
+        {% if mensagem_erro %}
+        <div class="alert alert-danger" role="alert">{{ mensagem_erro }}</div>
+        {% elif estatisticas %}
+        <div id="dashboard-conteudo">
+            <section aria-labelledby="titulo-partida-ativa" class="mb-4">
+                <div class="section-heading">
+                    <h2 id="titulo-partida-ativa">Partida ativa</h2>
+                    <span id="status-sincronizacao" class="sync-status" aria-live="polite">
+                        Atualização automática
+                    </span>
+                </div>
+
+                {% if estatisticas.partida_ativa %}
+                <div id="partida-ativa" class="row g-3">
+                    <div class="col-12 col-lg-6">
+                        <article class="dashboard-card h-100 destaque-partida">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <span class="card-label">Nome</span>
+                                    <h3 id="partida-nome">{{ estatisticas.partida_ativa.nome }}</h3>
+                                </div>
+                                <span id="partida-status" class="status-badge">
+                                    {{ estatisticas.partida_ativa.status|upper }}
+                                </span>
+                            </div>
+                            <dl class="partida-resumo">
+                                <div>
+                                    <dt>Início</dt>
+                                    <dd id="partida-inicio">{{ estatisticas.partida_ativa.criada_em_formatada }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Tempo da partida</dt>
+                                    <dd id="partida-tempo">{{ estatisticas.partida_ativa.tempo_formatado }}</dd>
+                                </div>
+                            </dl>
+                        </article>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <article class="dashboard-card metric-card h-100">
+                            <span class="card-label">Último número</span>
+                            <strong id="ultimo-numero" class="metric-value">
+                                {{ estatisticas.partida_ativa.ultimo_numero if estatisticas.partida_ativa.ultimo_numero is not none else "--" }}
+                            </strong>
+                        </article>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <article class="dashboard-card metric-card h-100">
+                            <span class="card-label">Última letra</span>
+                            <strong id="ultima-letra" class="metric-value">{{ estatisticas.partida_ativa.ultima_letra }}</strong>
+                        </article>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <article class="dashboard-card metric-card h-100">
+                            <span class="card-label">Chamados</span>
+                            <strong id="quantidade-chamada" class="metric-value">{{ estatisticas.partida_ativa.quantidade_numeros }}</strong>
+                        </article>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <article class="dashboard-card metric-card h-100">
+                            <span class="card-label">Restantes</span>
+                            <strong id="quantidade-restante" class="metric-value">{{ estatisticas.partida_ativa.quantidade_restante }}</strong>
+                        </article>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <article class="dashboard-card h-100">
+                            <div class="d-flex justify-content-between gap-3 mb-2">
+                                <span class="card-label">Progresso</span>
+                                <strong id="progresso-texto">
+                                    {{ estatisticas.partida_ativa.quantidade_numeros }} / 75
+                                    · {{ estatisticas.partida_ativa.percentual }}%
+                                </strong>
+                            </div>
+                            <div
+                                class="progress"
+                                role="progressbar"
+                                aria-label="Progresso da partida"
+                                aria-valuemin="0"
+                                aria-valuemax="75"
+                                aria-valuenow="{{ estatisticas.partida_ativa.quantidade_numeros }}"
+                            >
+                                <div
+                                    id="barra-progresso"
+                                    class="progress-bar"
+                                    style="width: {{ estatisticas.partida_ativa.percentual }}%"
+                                ></div>
+                            </div>
+                            <div class="progress-scale"><span>0</span><span>75</span></div>
+                        </article>
+                    </div>
+                </div>
+                <p id="sem-partida" class="empty-state d-none">Nenhuma partida ativa encontrada.</p>
+                {% else %}
+                <div id="partida-ativa" class="d-none"></div>
+                <p id="sem-partida" class="empty-state">Nenhuma partida ativa encontrada.</p>
+                {% endif %}
+            </section>
+
+            <section aria-labelledby="titulo-letras" class="mb-4">
+                <div class="section-heading">
+                    <h2 id="titulo-letras">Estatísticas das letras</h2>
+                </div>
+                <div class="row row-cols-2 row-cols-md-5 g-3">
+                    {% for letra, dados in estatisticas.letras.items() %}
+                    <div class="col">
+                        <article class="dashboard-card letter-card h-100">
+                            <strong class="letter-name">{{ letra }}</strong>
+                            <span id="letra-{{ letra }}-quantidade" class="letter-count">{{ dados.quantidade }} / 15</span>
+                            <span id="letra-{{ letra }}-percentual" class="letter-percent">{{ dados.percentual }}%</span>
+                        </article>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section aria-labelledby="titulo-gerais" class="mb-4">
+                <div class="section-heading">
+                    <h2 id="titulo-gerais">Estatísticas do evento ativo</h2>
+                </div>
+                <div class="row row-cols-2 row-cols-lg-3 g-3">
+                    <div class="col"><article class="dashboard-card metric-card h-100"><span class="card-label">Total de partidas</span><strong id="total-partidas" class="general-value">{{ estatisticas.gerais.total_partidas }}</strong></article></div>
+                    <div class="col"><article class="dashboard-card metric-card h-100"><span class="card-label">Encerradas</span><strong id="partidas-encerradas" class="general-value">{{ estatisticas.gerais.partidas_encerradas }}</strong></article></div>
+                    <div class="col"><article class="dashboard-card metric-card h-100"><span class="card-label">Ativas</span><strong id="partidas-ativas" class="general-value">{{ estatisticas.gerais.partidas_ativas }}</strong></article></div>
+                    <div class="col"><article class="dashboard-card metric-card h-100"><span class="card-label">Números chamados</span><strong id="total-numeros" class="general-value">{{ estatisticas.gerais.total_numeros }}</strong></article></div>
+                    <div class="col"><article class="dashboard-card metric-card h-100"><span class="card-label">Média por partida</span><strong id="media-numeros" class="general-value">{{ estatisticas.gerais.media_numeros }}</strong></article></div>
+                    <div class="col"><article class="dashboard-card metric-card h-100"><span class="card-label">Maior quantidade</span><strong id="maior-quantidade" class="general-value">{{ estatisticas.gerais.maior_quantidade }}</strong></article></div>
+                </div>
+                <article class="dashboard-card mt-3">
+                    <span class="card-label">Última partida encerrada</span>
+                    <p id="ultima-encerrada" class="mb-0 fw-semibold">
+                        {% if estatisticas.ultima_partida_encerrada %}
+                        {{ estatisticas.ultima_partida_encerrada.nome }} ·
+                        {{ estatisticas.ultima_partida_encerrada.encerrada_em_formatada }}
+                        {% else %}
+                        Nenhuma partida encerrada
+                        {% endif %}
+                    </p>
+                </article>
+            </section>
+
+            <section aria-labelledby="titulo-sistema" class="mb-4">
+                <div class="section-heading">
+                    <h2 id="titulo-sistema">Estatísticas gerais do sistema</h2>
+                </div>
+                <div class="row row-cols-2 row-cols-lg-3 g-3">
+                    <div class="col"><article class="dashboard-card metric-card h-100"><span class="card-label">Partidas em todos os eventos</span><strong id="sistema-total-partidas" class="general-value">{{ estatisticas.gerais_sistema.total_partidas }}</strong></article></div>
+                    <div class="col"><article class="dashboard-card metric-card h-100"><span class="card-label">Números em todos os eventos</span><strong id="sistema-total-numeros" class="general-value">{{ estatisticas.gerais_sistema.total_numeros }}</strong></article></div>
+                    <div class="col"><article class="dashboard-card metric-card h-100"><span class="card-label">Média global</span><strong id="sistema-media-numeros" class="general-value">{{ estatisticas.gerais_sistema.media_numeros }}</strong></article></div>
+                </div>
+            </section>
+
+            <section aria-labelledby="titulo-ultimas">
+                <div class="section-heading">
+                    <h2 id="titulo-ultimas">Últimas partidas</h2>
+                </div>
+                <div class="dashboard-card table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Nome</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Data</th>
+                                <th scope="col">Tempo</th>
+                                <th scope="col">Números</th>
+                                <th scope="col"><span class="visually-hidden">Ações</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ultimas-partidas">
+                            {% for partida in estatisticas.ultimas_partidas %}
+                            <tr>
+                                <td>{{ partida.nome }}</td>
+                                <td>{{ partida.status|upper }}</td>
+                                <td>{{ partida.criada_em_formatada }}</td>
+                                <td>{{ partida.tempo_formatado }}</td>
+                                <td>{{ partida.quantidade_numeros }}</td>
+                                <td><a class="details-link" href="{{ url_for('detalhes_partida', partida_id=partida.id) }}">Detalhes</a></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6">Nenhuma partida encontrada.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        {% endif %}
+    </main>
+
+    {% if estatisticas %}
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    {% endif %}
+</body>
+</html>

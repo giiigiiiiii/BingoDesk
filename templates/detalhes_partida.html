@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes da Partida - Bingo Smart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/historico.css') }}">
+</head>
+<body>
+    <main class="pagina-historico">
+        <header class="cabecalho-pagina">
+            <div>
+                <p class="marca">Bingo Smart</p>
+                <h1>Detalhes da Partida</h1>
+            </div>
+            <a class="botao-link" href="{{ url_for('historico') }}">Voltar ao histórico</a>
+        </header>
+
+        {% if mensagem_erro %}
+        <div class="mensagem-erro">{{ mensagem_erro }}</div>
+        {% elif detalhes %}
+        <section class="detalhes-cabecalho">
+            <p>
+                Evento:
+                <a class="details-link" href="{{ url_for('detalhes_evento', evento_id=detalhes.evento.id) }}">
+                    {{ detalhes.evento.nome }}
+                </a>
+            </p>
+            <div class="titulo-partida">
+                <h2>{{ detalhes.partida.nome }}</h2>
+                <span class="status status-{{ detalhes.partida.status }}">
+                    {{ detalhes.partida.status|upper }}
+                </span>
+            </div>
+
+            <dl class="resumo-partida">
+                <div>
+                    <dt>Início</dt>
+                    <dd>{{ detalhes.criada_em_formatada }}</dd>
+                </div>
+                <div>
+                    <dt>Encerramento</dt>
+                    <dd>{{ detalhes.encerrada_em_formatada or "Em andamento" }}</dd>
+                </div>
+                <div>
+                    <dt>Quantidade</dt>
+                    <dd>{{ detalhes.quantidade_numeros }}</dd>
+                </div>
+                <div>
+                    <dt>Último número</dt>
+                    <dd>
+                        {% if detalhes.ultimo_numero is not none %}
+                        {{ detalhes.ultima_letra }} {{ detalhes.ultimo_numero }}
+                        {% else %}
+                        —
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+
+            <nav class="acoes-exportacao" aria-label="Exportar partida">
+                <a class="botao-link" href="{{ url_for('exportar_partida_csv', partida_id=detalhes.partida.id) }}">
+                    Baixar CSV
+                </a>
+                <a class="botao-link" href="{{ url_for('imprimir_partida', partida_id=detalhes.partida.id) }}">
+                    Imprimir / Salvar em PDF
+                </a>
+            </nav>
+        </section>
+
+        <section class="sequencia">
+            <h2>Sequência chamada</h2>
+            <div class="grade-sequencia">
+                {% for numero in detalhes.numeros %}
+                <article class="numero-historico">
+                    <strong>{{ numero.letra }} {{ numero.numero }}</strong>
+                    <span>Ordem {{ numero.ordem }}</span>
+                    <time datetime="{{ numero.chamado_em }}">{{ numero.chamado_em_formatado }}</time>
+                </article>
+                {% else %}
+                <p class="estado-vazio">Nenhum número foi chamado nesta partida.</p>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

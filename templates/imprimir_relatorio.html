@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Imprimir relatório - Bingo Smart</title><link rel="stylesheet" href="{{ url_for('static', filename='css/imprimir_relatorio.css') }}"></head>
+<body><main><header><p>Bingo Smart</p><h1>Relatório geral</h1>{% if relatorio %}<p>Gerado em {{ relatorio.gerado_em }}</p>{% endif %}<button type="button" onclick="window.print()">Imprimir / Salvar PDF</button></header>
+{% if mensagem_erro %}<p role="alert">{{ mensagem_erro }}</p>{% elif relatorio %}{% set i=relatorio.indicadores %}
+<section><h2>Indicadores</h2><dl><div><dt>Eventos</dt><dd>{{ i.total_eventos }}</dd></div><div><dt>Partidas</dt><dd>{{ i.total_partidas }}</dd></div><div><dt>Números</dt><dd>{{ i.total_numeros }}</dd></div><div><dt>Média</dt><dd>{{ i.media_numeros }}</dd></div><div><dt>Duração média</dt><dd>{{ i.media_duracao_formatada }}</dd></div></dl></section>
+<section><h2>Resumo dos gráficos</h2><h3>Partidas por evento</h3><ul>{% for x in relatorio.graficos.partidas_evento %}<li>{{ x.nome }}: {{ x.partidas }}</li>{% else %}<li>Sem dados</li>{% endfor %}</ul><h3>Evolução {{ relatorio.graficos.granularidade }}</h3><ul>{% for x in relatorio.graficos.temporal %}<li>{{ x.rotulo }}: {{ x.valor }}</li>{% else %}<li>Sem dados</li>{% endfor %}</ul></section>
+{% include 'partials_tabela_relatorio.html' %}{% endif %}</main></body></html>

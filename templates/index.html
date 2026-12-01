@@ -1,0 +1,242 @@
+{% extends 'layout.html' %}
+
+{% block title %}Bingo Smart{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <!-- LADO ESQUERDO -->
+    <aside class="sidebar">
+
+        <h2>📜 Histórico</h2>
+
+        <div id="lista"></div>
+
+    </aside>
+
+    <!-- CENTRO -->
+    <main class="conteudo">
+
+        <div class="titulo">
+            <h1>🎱 Bingo Smart</h1>
+            <p>
+                Painel de Controle ·
+                <strong id="evento-ativo-nome">{{ evento.nome if evento else "—" }}</strong>
+            </p>
+        </div>
+
+        <div class="ultimo-numero">
+
+            <h2>Último Número</h2>
+
+            <div id="numero-atual">
+
+                <div class="letra">--</div>
+
+                <div class="valor">--</div>
+
+            </div>
+
+        </div>
+
+        <div class="entrada">
+
+            <input
+                type="number"
+                id="numero"
+                placeholder="Número">
+
+            <button id="adicionar">
+
+                Adicionar
+
+            </button>
+
+        </div>
+
+        <div class="painel-bingo">
+
+            <div class="grade-bingo">
+
+                <!-- B -->
+                <div class="coluna">
+                    <div class="titulo-coluna">B</div>
+                    {% for i in range(1,16) %}
+                    <div class="numero" id="n{{i}}">{{i}}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- I -->
+                <div class="coluna">
+                    <div class="titulo-coluna">I</div>
+                    {% for i in range(16,31) %}
+                    <div class="numero" id="n{{i}}">{{i}}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- N -->
+                <div class="coluna">
+                    <div class="titulo-coluna">N</div>
+                    {% for i in range(31,46) %}
+                    <div class="numero" id="n{{i}}">{{i}}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- G -->
+                <div class="coluna">
+                    <div class="titulo-coluna">G</div>
+                    {% for i in range(46,61) %}
+                    <div class="numero" id="n{{i}}">{{i}}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- O -->
+                <div class="coluna">
+                    <div class="titulo-coluna">O</div>
+                    {% for i in range(61,76) %}
+                    <div class="numero" id="n{{i}}">{{i}}</div>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- LADO DIREITO -->
+
+    <aside class="sidebar">
+
+        <h2>📊 Estatísticas</h2>
+
+        <div class="card-info">
+
+            <h3>Chamados</h3>
+
+            <h1 id="total">0</h1>
+
+        </div>
+
+        <div class="card-info">
+
+            <h3>Restantes</h3>
+
+            <h1 id="restantes">75</h1>
+
+        </div>
+
+        <div class="card-info">
+
+            <h3>Intervalo entre chamadas</h3>
+
+            <input
+                id="tempo-espera"
+                type="number"
+                min="0"
+                max="300"
+                step="1"
+                value="{{ configuracoes.tempo_espera_padrao if configuracoes else 30 }}"
+                aria-label="Tempo entre chamadas">
+
+            <h1 id="tempo-restante">0 s</h1>
+
+            <button id="pular-espera" disabled>
+                Pular Espera
+            </button>
+
+        </div>
+
+        <button id="reiniciar">
+
+            🔄 Nova Partida
+
+        </button>
+
+        <button id="pausar" type="button" aria-pressed="false">
+            Pausar Partida
+        </button>
+
+        <a class="link-historico" href="{{ url_for('tv') }}" target="_blank" rel="noopener">
+            Abrir Tela da TV
+        </a>
+
+        <button id="copiar-link-tv" type="button">
+            Copiar Link da TV
+        </button>
+
+        <a class="link-historico" href="{{ url_for('exportar_partida_atual_csv') }}">
+            Exportar Partida Atual (CSV)
+        </a>
+
+        <a class="link-historico" href="{{ url_for('imprimir_partida_atual') }}" target="_blank" rel="noopener">
+            Imprimir Partida Atual
+        </a>
+
+        <a class="link-historico" href="{{ url_for('historico') }}">
+            Histórico de Partidas
+        </a>
+
+        <a class="link-historico" href="{{ url_for('configuracoes') }}">
+            Central de Configurações
+        </a>
+
+        <a class="link-historico" href="{{ url_for('eventos') }}">
+            Gestão de Eventos
+        </a>
+
+        <a class="link-historico" href="{{ url_for('relatorios') }}">
+            Relatórios
+        </a>
+
+        <button id="desfazer">
+
+            ↩ Desfazer Último Número
+
+        </button>
+
+    </aside>
+
+</div>
+
+<dialog id="nova-partida-dialog">
+
+    <form id="nova-partida-form">
+
+        <h2>Iniciar Nova Partida</h2>
+
+        <p>
+            A partida atual será encerrada e permanecerá disponível no histórico.
+        </p>
+
+        <label for="nome-partida">Nome da nova partida</label>
+
+        <input
+            type="text"
+            id="nome-partida"
+            maxlength="100"
+            required
+            autocomplete="off">
+
+        <div class="acoes-dialogo">
+
+            <button type="button" id="cancelar-nova-partida">
+                Cancelar
+            </button>
+
+            <button type="submit" id="confirmar-nova-partida">
+                Iniciar Nova Partida
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<script id="configuracoes-operador" type="application/json">
+    {{ configuracoes|tojson if configuracoes else "{}" }}
+</script>
+
+{% endblock %}

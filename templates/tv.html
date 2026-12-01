@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bingo Smart - TV</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tv.css') }}">
+
+</head>
+
+<body>
+
+<div class="tv-container">
+
+    <!-- TOPO -->
+
+    <header class="topo">
+
+        <h1>🎱 BINGO SMART</h1>
+
+        <div class="controles-tv">
+
+            <div id="relogio">00:00:00</div>
+
+            <button id="ativar-som" type="button">
+                Ativar Som
+            </button>
+
+            <button id="tela-cheia" type="button">
+                Tela Cheia
+            </button>
+
+            <p id="status-som" role="status" aria-live="polite"></p>
+
+        </div>
+
+    </header>
+
+    <p id="status-pausa" role="status" aria-live="polite" hidden>Partida pausada</p>
+
+    <main class="area-principal">
+
+        <!-- ÚLTIMO NÚMERO -->
+
+        <section class="ultimo">
+
+            <div class="bola">
+
+                <div id="letra">-</div>
+
+                <div id="numero">--</div>
+
+            </div>
+
+        </section>
+
+        <!-- HISTÓRICO -->
+
+        <section class="historico">
+
+            <h2>Últimos Números</h2>
+
+            <div id="historico-tv">
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/tv.js') }}"></script>
+
+</body>
+
+</html>

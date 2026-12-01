@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configurações - Bingo Smart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/configuracoes.css') }}">
+</head>
+<body>
+    <main class="config-page">
+        <header class="config-header">
+            <div>
+                <p class="brand">Bingo Smart</p>
+                <h1>Central de Configurações</h1>
+                <p>Preferências persistentes do sistema</p>
+            </div>
+            <nav aria-label="Navegação">
+                <a href="{{ url_for('index') }}">Operador</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            </nav>
+        </header>
+
+        {% if mensagem_erro %}
+        <p class="message error" role="alert">{{ mensagem_erro }}</p>
+        {% elif configuracoes %}
+        <form id="form-configuracoes">
+            <section class="config-card" aria-labelledby="titulo-tempos">
+                <h2 id="titulo-tempos">Tempos e atualização</h2>
+                <div class="fields-grid">
+                    <label>
+                        Tempo padrão entre chamadas
+                        <span>De 0 a 300 segundos</span>
+                        <input
+                            id="tempo-espera-padrao"
+                            type="number"
+                            min="0"
+                            max="300"
+                            step="1"
+                            required
+                            value="{{ configuracoes.tempo_espera_padrao }}">
+                    </label>
+                    <label>
+                        Polling do operador
+                        <span>De 500 a 5.000 ms</span>
+                        <input
+                            id="polling-operador"
+                            type="number"
+                            min="500"
+                            max="5000"
+                            step="1"
+                            required
+                            value="{{ configuracoes.polling_operador_ms }}">
+                    </label>
+                    <label>
+                        Polling da TV
+                        <span>De 500 a 5.000 ms</span>
+                        <input
+                            id="polling-tv"
+                            type="number"
+                            min="500"
+                            max="5000"
+                            step="1"
+                            required
+                            value="{{ configuracoes.polling_tv_ms }}">
+                    </label>
+                </div>
+            </section>
+
+            <section class="config-card" aria-labelledby="titulo-partidas">
+                <h2 id="titulo-partidas">Partidas</h2>
+                <label>
+                    Nome padrão da nova partida
+                    <span>Obrigatório, com no máximo 100 caracteres</span>
+                    <input
+                        id="nome-padrao-partida"
+                        type="text"
+                        maxlength="100"
+                        required
+                        value="{{ configuracoes.nome_padrao_partida }}">
+                </label>
+                <div class="checks-grid">
+                    <label class="check-field">
+                        <input id="confirmar-desfazer" type="checkbox" {% if configuracoes.confirmar_desfazer %}checked{% endif %}>
+                        Confirmar antes de desfazer
+                    </label>
+                    <label class="check-field">
+                        <input id="confirmar-nova-partida" type="checkbox" {% if configuracoes.confirmar_nova_partida %}checked{% endif %}>
+                        Confirmar antes de iniciar nova partida
+                    </label>
+                </div>
+            </section>
+
+            <section class="config-card" aria-labelledby="titulo-tv">
+                <h2 id="titulo-tv">Experiência da TV</h2>
+                <div class="checks-grid">
+                    <label class="check-field">
+                        <input id="som-habilitado" type="checkbox" {% if configuracoes.som_habilitado %}checked{% endif %}>
+                        Som habilitado
+                    </label>
+                    <label class="check-field">
+                        <input id="animacao-habilitada" type="checkbox" {% if configuracoes.animacao_habilitada %}checked{% endif %}>
+                        Animação habilitada
+                    </label>
+                </div>
+                <p class="scope-note">
+                    Estas preferências ficam persistidas. A TV permanece protegida nesta fase e continua com seu comportamento atual.
+                </p>
+            </section>
+
+            <div class="form-actions">
+                <p id="status-configuracoes" role="status" aria-live="polite"></p>
+                <button id="salvar-configuracoes" type="submit">Salvar configurações</button>
+            </div>
+        </form>
+        {% endif %}
+    </main>
+
+    {% if configuracoes %}
+    <script src="{{ url_for('static', filename='js/configuracoes.js') }}"></script>
+    {% endif %}
+</body>
+</html>

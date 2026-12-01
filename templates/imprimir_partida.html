@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impressão da Partida - Bingo Smart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/impressao.css') }}">
+</head>
+<body>
+    <main class="relatorio">
+        <nav class="acoes-tela" aria-label="Ações do relatório">
+            {% if detalhes %}
+            <a href="{{ url_for('detalhes_partida', partida_id=detalhes.partida.id) }}">
+                Voltar aos detalhes
+            </a>
+            <button type="button" onclick="window.print()">Imprimir / Salvar em PDF</button>
+            {% else %}
+            <a href="{{ url_for('historico') }}">Voltar ao histórico</a>
+            {% endif %}
+        </nav>
+
+        <header class="cabecalho-relatorio">
+            <p class="marca">Bingo Smart</p>
+            <h1>Relatório da Partida</h1>
+        </header>
+
+        {% if mensagem_erro %}
+        <p class="mensagem-erro">{{ mensagem_erro }}</p>
+        {% elif detalhes %}
+        <section aria-labelledby="titulo-partida">
+            <div class="titulo-partida">
+                <h2 id="titulo-partida">{{ detalhes.partida.nome }}</h2>
+                <strong class="status">
+                    {{ detalhes.partida.status|upper }}
+                </strong>
+            </div>
+
+            {% if detalhes.partida.status == "ativa" %}
+            <p class="aviso-ativa">Esta partida está em andamento.</p>
+            {% endif %}
+
+            <dl class="resumo">
+                <div><dt>Evento</dt><dd>{{ detalhes.evento.nome }}</dd></div>
+                <div><dt>ID do evento</dt><dd>{{ detalhes.evento.id }}</dd></div>
+                <div><dt>ID da partida</dt><dd>{{ detalhes.partida.id }}</dd></div>
+                <div><dt>Status</dt><dd>{{ detalhes.partida.status|capitalize }}</dd></div>
+                <div><dt>Início</dt><dd>{{ detalhes.criada_em_formatada }}</dd></div>
+                <div>
+                    <dt>Encerramento</dt>
+                    <dd>{{ detalhes.encerrada_em_formatada or "Em andamento" }}</dd>
+                </div>
+                <div><dt>Quantidade de números</dt><dd>{{ detalhes.quantidade_numeros }}</dd></div>
+                <div>
+                    <dt>Último número</dt>
+                    <dd>
+                        {% if detalhes.ultimo_numero is not none %}
+                        {{ detalhes.ultima_letra }}-{{ detalhes.ultimo_numero }}
+                        {% else %}
+                        Nenhum
+                        {% endif %}
+                    </dd>
+                </div>
+                <div><dt>Relatório gerado em</dt><dd>{{ gerado_em }}</dd></div>
+            </dl>
+        </section>
+
+        <section class="sequencia" aria-labelledby="titulo-sequencia">
+            <h2 id="titulo-sequencia">Sequência completa</h2>
+            {% if detalhes.numeros %}
+            <div class="tabela-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Ordem</th>
+                            <th scope="col">Letra</th>
+                            <th scope="col">Número</th>
+                            <th scope="col">Horário de chamada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for numero in detalhes.numeros %}
+                        <tr>
+                            <td>{{ numero.ordem }}</td>
+                            <td>{{ numero.letra }}</td>
+                            <td>{{ numero.numero }}</td>
+                            <td>
+                                <time datetime="{{ numero.chamado_em }}">
+                                    {{ numero.chamado_em_formatado }}
+                                </time>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="estado-vazio">Nenhum número foi chamado nesta partida.</p>
+            {% endif %}
+        </section>
+        {% endif %}
+    </main>
+</body>
+</html>

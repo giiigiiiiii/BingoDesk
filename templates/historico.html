@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Partidas - Bingo Smart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/historico.css') }}">
+</head>
+<body>
+    <main class="pagina-historico">
+        <header class="cabecalho-pagina">
+            <div>
+                <p class="marca">Bingo Smart</p>
+                <h1>Histórico de Partidas</h1>
+                {% if evento %}
+                <p>Evento: <strong>{{ evento.nome }}</strong></p>
+                {% endif %}
+            </div>
+            <div>
+                <a class="botao-link" href="{{ url_for('eventos') }}">Eventos</a>
+                <a class="botao-link" href="{{ url_for('index') }}">Operador</a>
+                <a class="botao-link" href="{{ url_for('relatorios') }}">Relatórios</a>
+            </div>
+        </header>
+
+        {% if mensagem_erro %}
+        <div class="mensagem-erro">{{ mensagem_erro }}</div>
+        {% endif %}
+
+        <section class="lista-partidas" aria-label="Partidas">
+            {% for partida in partidas %}
+            <article class="cartao-partida">
+                <div class="titulo-partida">
+                    <h2>{{ partida.nome }}</h2>
+                    <span class="status status-{{ partida.status }}">
+                        {{ partida.status|upper }}
+                    </span>
+                </div>
+
+                <dl class="resumo-partida">
+                    <div>
+                        <dt>Início</dt>
+                        <dd>{{ partida.criada_em }}</dd>
+                    </div>
+                    <div>
+                        <dt>Encerramento</dt>
+                        <dd>{{ partida.encerrada_em or "—" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Números chamados</dt>
+                        <dd>{{ partida.quantidade_numeros }}</dd>
+                    </div>
+                    <div>
+                        <dt>Último número</dt>
+                        <dd>{{ partida.ultimo_numero if partida.ultimo_numero is not none else "—" }}</dd>
+                    </div>
+                </dl>
+
+                <a class="botao-link" href="{{ url_for('detalhes_partida', partida_id=partida.id) }}">
+                    Ver detalhes
+                </a>
+            </article>
+            {% else %}
+            <p class="estado-vazio">Nenhuma partida encontrada.</p>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>

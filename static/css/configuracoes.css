@@ -1,0 +1,202 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: radial-gradient(circle at top, #1e3a8a, #0f172a 48%, #020617);
+    color: #f8fafc;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.config-page {
+    width: min(980px, calc(100% - 28px));
+    margin: 0 auto;
+    padding: 34px 0 60px;
+}
+
+.config-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.config-header h1,
+.config-header p {
+    margin-top: 0;
+}
+
+.brand {
+    margin-bottom: 5px;
+    color: #00ff84;
+    font-weight: 800;
+}
+
+.config-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.config-header a,
+button {
+    padding: 11px 16px;
+    border: 1px solid #00ff84;
+    border-radius: 10px;
+    color: #00ff84;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.config-card {
+    margin-bottom: 18px;
+    padding: 24px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 18px;
+    background: rgba(30, 41, 59, .92);
+    box-shadow: 0 16px 35px rgba(0, 0, 0, .22);
+}
+
+.config-card h2 {
+    margin-top: 0;
+    color: #00ff84;
+}
+
+.fields-grid,
+.checks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.fields-grid label:first-child {
+    grid-column: 1 / -1;
+}
+
+label:not(.check-field) {
+    display: grid;
+    gap: 7px;
+    font-weight: 700;
+}
+
+label span,
+.scope-note {
+    color: #aebbd0;
+    font-size: .85rem;
+    font-weight: 400;
+}
+
+input[type="number"],
+input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #64748b;
+    border-radius: 9px;
+    background: #0f172a;
+    color: #fff;
+    font: inherit;
+}
+
+.checks-grid {
+    margin-top: 20px;
+}
+
+.check-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    border-radius: 10px;
+    background: #0f172a;
+}
+
+.check-field input {
+    width: 20px;
+    height: 20px;
+    accent-color: #00c853;
+}
+
+.scope-note {
+    margin: 16px 0 0;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.form-actions p {
+    margin: 0;
+    color: #aebbd0;
+}
+
+.form-actions p.success {
+    color: #86efac;
+}
+
+.form-actions p.error,
+.message.error {
+    color: #fecaca;
+}
+
+button {
+    cursor: pointer;
+    background: #00c853;
+    color: #07130c;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+a:hover,
+button:hover:not(:disabled) {
+    background: #00ff84;
+    color: #07130c;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid rgba(0, 255, 132, .4);
+    outline-offset: 3px;
+}
+
+.message {
+    padding: 18px;
+    border: 1px solid currentColor;
+    border-radius: 12px;
+}
+
+@media (max-width: 640px) {
+    .config-header,
+    .form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .config-header nav,
+    .config-header a,
+    .form-actions button {
+        width: 100%;
+        text-align: center;
+    }
+
+    .fields-grid,
+    .checks-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .config-card {
+        padding: 18px;
+    }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestão de Eventos - Bingo Smart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/eventos.css') }}">
+</head>
+<body>
+    <main class="events-page">
+        <header class="events-header">
+            <div>
+                <p class="brand">Bingo Smart</p>
+                <h1>Gestão de Eventos</h1>
+                <p>Eventos independentes, partidas e históricos</p>
+            </div>
+            <nav>
+                <a href="{{ url_for('index') }}">Operador</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('relatorios') }}">Relatórios</a>
+            </nav>
+        </header>
+
+        {% if mensagem_erro %}
+        <p class="message error" role="alert">{{ mensagem_erro }}</p>
+        {% else %}
+        <section class="new-event-card" aria-labelledby="novo-evento-titulo">
+            <h2 id="novo-evento-titulo">Criar novo evento</h2>
+            <p class="warning">
+                O evento e a partida atuais serão encerrados. Todo o histórico será preservado.
+            </p>
+            <form id="form-novo-evento">
+                <label>
+                    Nome
+                    <input id="evento-nome" type="text" maxlength="100" required>
+                </label>
+                <label>
+                    Descrição opcional
+                    <textarea id="evento-descricao" maxlength="500" rows="4"></textarea>
+                </label>
+                <div class="form-actions">
+                    <p id="status-evento" role="status" aria-live="polite"></p>
+                    <button id="criar-evento" type="submit">Criar novo evento</button>
+                </div>
+            </form>
+        </section>
+
+        <section aria-labelledby="lista-eventos-titulo">
+            <h2 id="lista-eventos-titulo">Eventos</h2>
+            <div class="events-list">
+                {% for evento in eventos %}
+                <article class="event-card {% if evento.status == 'ativo' %}active-event{% endif %}">
+                    <div class="event-title">
+                        <h3>{{ evento.nome }}</h3>
+                        <span class="status status-{{ evento.status }}">{{ evento.status|upper }}</span>
+                    </div>
+                    {% if evento.descricao %}
+                    <p class="description">{{ evento.descricao }}</p>
+                    {% endif %}
+                    <dl>
+                        <div><dt>Criação</dt><dd>{{ evento.criado_em_formatado }}</dd></div>
+                        <div><dt>Encerramento</dt><dd>{{ evento.encerrado_em_formatado or "Em andamento" }}</dd></div>
+                        <div><dt>Partidas</dt><dd>{{ evento.quantidade_partidas }}</dd></div>
+                        <div><dt>Números chamados</dt><dd>{{ evento.quantidade_numeros }}</dd></div>
+                        <div><dt>Última partida</dt><dd>{{ evento.ultima_partida or "—" }}</dd></div>
+                    </dl>
+                    <div class="event-actions">
+                        <a href="{{ url_for('detalhes_evento', evento_id=evento.id) }}">Ver detalhes</a>
+                        <a href="{{ url_for('historico', evento_id=evento.id) }}">Ver histórico</a>
+                        <a href="{{ url_for('relatorio_evento', evento_id=evento.id) }}">Relatório</a>
+                    </div>
+                </article>
+                {% else %}
+                <p class="empty-state">Nenhum evento encontrado.</p>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </main>
+    {% if not mensagem_erro %}
+    <script src="{{ url_for('static', filename='js/eventos.js') }}"></script>
+    {% endif %}
+</body>
+</html>
