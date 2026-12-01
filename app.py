@@ -3,6 +3,7 @@ import io
 import os
 import re
 import sqlite3
+import tempfile
 import threading
 import unicodedata
 from collections import Counter
@@ -34,9 +35,14 @@ from database import (
 
 
 app = Flask(__name__)
+_caminho_banco_padrao = (
+    os.path.join(tempfile.gettempdir(), "bingo.db")
+    if os.environ.get("VERCEL")
+    else os.path.join(app.instance_path, "bingo.db")
+)
 app.config["DATABASE"] = os.environ.get(
     "BINGO_DATABASE_PATH",
-    os.path.join(app.instance_path, "bingo.db")
+    _caminho_banco_padrao
 )
 app.config["PARTIDA_PAUSADA"] = False
 app.config["LOCK_PARTIDA"] = threading.RLock()

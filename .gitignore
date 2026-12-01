@@ -5,4 +5,5 @@ venv/
 .env
 backup-*/
 .backups/
+.vercel/
 instance/*.db
